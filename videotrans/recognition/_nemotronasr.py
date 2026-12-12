@@ -14,4 +14,4 @@ class NemotronRecogn(HuggingfaceRecogn):
         self.signal(text=f"use {self.model_name}")
     def _download(self):
         if not Path(f'{self.local_dir}/model.safetensors').exists():
-            check_and_down_hf(self.model_name,self.model_name,self.local_dir,callback=self._process_callback)
+            check_and_down_hf(self.model_name,self.model_name,self.local_dir,callback=self._process_callback,skip_local_check=True)

@@ -267,6 +267,7 @@ dependencies = [
     "soynlp==0.0.493",
     "nagisa==0.2.11",
     "nvidia-ml-py>=13.615.71",
+    "cursor-sdk==1.6.0",
 ]
 
 [dependency-groups]

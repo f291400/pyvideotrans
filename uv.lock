@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.10.*"
 resolution-markers = [
     "platform_machine != 's390x' and sys_platform == 'win32'",
@@ -901,6 +901,22 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/bc/fa/b220fc42f38b8fd8f938d6621436fceea136cb5aad4c6a6f9f125e2755ba/ctranslate2-4.8.0-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:65e64a5d79de82f302677b7ac07d3a540f893657c33fb0196824db87a17e4900", size = 16554877, upload-time = "2026-06-06T19:17:33.36Z" },
     { url = "https://files.pythonhosted.org/packages/7a/85/d562b84d31ec28f5ddf1b49444d706b033075d42aaf656b8afea3120468f/ctranslate2-4.8.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c4c8b9dc6bd8a3e79fa4109fa918e1c563b533e84a1e6c96eda6ff57cfee17f4", size = 39150038, upload-time = "2026-06-06T19:17:37.677Z" },
     { url = "https://files.pythonhosted.org/packages/a3/b7/f6f6c3e5c175b10a48e949bc46c42a58f88647702ce1975e29fd6e45a5e2/ctranslate2-4.8.0-cp310-cp310-win_amd64.whl", hash = "sha256:b55976b0248d62aacce4e3569b0555ec2861d77b8b334ed03eaf757f51d0492d", size = 19216424, upload-time = "2026-06-06T19:17:41.401Z" },
+]
+
+[[package]]
+name = "cursor-sdk"
+version = "1.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/73/a8/f403afc3dd2f5986de91d5e57e1378cbb2c2f80b79f74bb839a26884d14f/cursor_sdk-1.6.0.tar.gz", hash = "sha256:6e140aab3e924deb736cc19a8c1d2188667d8204e23aa3b319583d98fd242ab2", size = 1299, upload-time = "2026-12-12T02:14:33.766Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/40/72/accca0d97a047f53e50307c0b73772bb0afca17d8d10a5af8b4cc8284e7c/cursor_sdk-1.6.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:4d82f40b8260fca5ce41ee0b98ef5fcd163c17ebae0b2671eae9689ed41494a2", size = 53296049, upload-time = "2026-12-12T02:14:17.113Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/84/5120ef9d5fb3a9ef017bc01287d82b874befebb238f6cf1fa5a7a33c1cc8/cursor_sdk-1.6.0-py3-none-macosx_11_0_x86_64.whl", hash = "sha256:f6e27b96acd62a7ea2b33703238b154cb4b6f22921a2ed12b7fe844f25a4d6a2", size = 55094590, upload-time = "2026-12-12T02:14:20.969Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/0c/9a14ce7b3f9aa6bb49850c46862b392b4f9a006024c9f0ecfb3f8ee4edc4/cursor_sdk-1.6.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:19c2f439b06a94301609f74918eddbed0f275ac89befbe60ac6f0c6f953d4e39", size = 59635798, upload-time = "2026-12-12T02:14:24.445Z" },
+    { url = "https://files.pythonhosted.org/packages/17/b7/8ec16876ec9bad0b12d460f5fa16326b20a8657b1c6772b7506e9ae9c75e/cursor_sdk-1.6.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:e52c5e11bd8560e2b97178f83c39bac3b4e2b35afc2b466df88fbd2eef8ab709", size = 60724934, upload-time = "2026-12-12T02:14:27.89Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/4c/3301e30a3d68117900466d8861ee29f4b90dbdee72efcb380eb97cca32c1/cursor_sdk-1.6.0-py3-none-win_amd64.whl", hash = "sha256:f456c5216f43da45a880639de724557010da4b431a31175c71ebd1251e678c84", size = 48859015, upload-time = "2026-12-12T02:14:31.212Z" },
 ]
 
 [[package]]
@@ -4205,6 +4221,7 @@ dependencies = [
     { name = "crcmod" },
     { name = "cryptography" },
     { name = "ctranslate2" },
+    { name = "cursor-sdk" },
     { name = "cycler" },
     { name = "dashscope" },
     { name = "dataclasses-json" },
@@ -4245,8 +4262,8 @@ dependencies = [
     { name = "h2" },
     { name = "h5py" },
     { name = "hdbscan" },
-    { name = "hf-xet", version = "1.1.8", source = { registry = "https://pypi.org/simple" }, marker = "(platform_machine == 's390x' and sys_platform == 'linux') or (platform_machine == 's390x' and sys_platform == 'win32')" },
-    { name = "hf-xet", version = "1.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(platform_machine != 's390x' and sys_platform == 'linux') or (platform_machine != 's390x' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32')" },
+    { name = "hf-xet", version = "1.1.8", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 's390x' and (sys_platform == 'linux' or sys_platform == 'win32')" },
+    { name = "hf-xet", version = "1.5.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 's390x' or (sys_platform != 'linux' and sys_platform != 'win32')" },
     { name = "hpack" },
     { name = "hstspreload" },
     { name = "httpcore" },
@@ -4489,6 +4506,7 @@ requires-dist = [
     { name = "crcmod", specifier = "==1.7" },
     { name = "cryptography", specifier = "==45.0.4" },
     { name = "ctranslate2", specifier = "==4.8" },
+    { name = "cursor-sdk", specifier = "==1.6.0" },
     { name = "cycler", specifier = "==0.12.1" },
     { name = "dashscope" },
     { name = "dataclasses-json", specifier = "==0.6.7" },

@@ -13,6 +13,9 @@ Usage examples:
 
   # Full video translation
   uv run cli.py --task vtv --name "E:/movies/clip.mp4" --source_language_code zh-cn --target_language_code en --voice_role "en-US-GuyNeural" --cuda
+
+  # Extract Japanese subtitles from video and translate to Chinese (srt only, no dubbing)
+  uv run cli.py --task vtv --app_mode tiqu --name "E:/movies/clip.mp4" --source_language_code ja --target_language_code zh-cn
 """
 
 # TODO:  字典统一使用 videotrans/language/*.json
@@ -135,6 +138,14 @@ TEXT_DB: Dict[str, Dict[str, str]] = {
     "help_is_separate":    {"zh": "分离人声背景声", "en": "Separate vocals and background"},
     "help_recogn2pass":    {"zh": "二次语音识别", "en": "Enable 2-pass recognition"},
     "help_subtitle_type":  {"zh": "字幕类型 (0=无, 1=硬, 2=软, 3=硬双, 4=软双)", "en": "Subtitle type (0=None, 1=Hard, 2=Soft, 3=Hard Dual, 4=Soft Dual)"},
+    "help_app_mode": {
+        "zh": "工作模式: biaozhun=标准(识别+翻译+配音+合成视频), tiqu=仅提取并翻译字幕(只输出srt)",
+        "en": "Mode: biaozhun=standard (STT+translate+dub+merge), tiqu=extract & translate subtitles only (srt output)"
+    },
+    "help_output_srt": {
+        "zh": "tiqu模式字幕内容 (0=仅目标语言, 1=双语-目标语言在下, 2=双语-目标语言在上)",
+        "en": "Subtitle content in tiqu mode (0=target only, 1=bilingual target below, 2=bilingual target above)"
+    },
     "help_clear_cache":    {"zh": "完成后清理缓存 (默认)", "en": "Clear cache after finish (default)"},
     "help_no_clear_cache": {"zh": "不清理缓存", "en": "Do not clear cache"},
 
@@ -158,6 +169,14 @@ TEXT_DB: Dict[str, Dict[str, str]] = {
     "err_vtv_missing": {
         "zh": "VTV 模式缺少必选参数: {}",
         "en": "VTV mode missing required params: {}"
+    },
+    "err_trans_key_missing": {
+        "zh": "翻译渠道 [{}] 未配置密钥: 请在软件界面翻译设置中填写，或在 videotrans/params.json 中设置 \"{}\"\n也可用 --translate_type 1 改用微软免费翻译",
+        "en": "Translation provider [{}] has no API key: set it in the GUI translation settings or \"{}\" in videotrans/params.json\nOr use --translate_type 1 for free Microsoft translation"
+    },
+    "err_cursor_key_missing": {
+        "zh": "翻译渠道 [Cursor] 未找到密钥: 请先执行 source env.sh 设置环境变量 CURSOR_API_KEY\n也可用 --translate_type 1 改用微软免费翻译",
+        "en": "Translation provider [Cursor] has no API key: run `source env.sh` to set CURSOR_API_KEY\nOr use --translate_type 1 for free Microsoft translation"
     },
     "miss_source_lang": {"zh": "--source_language_code", "en": "--source_language_code"},
     "miss_target_lang": {"zh": "--target_language_code", "en": "--target_language_code"},
@@ -349,7 +368,7 @@ def build_parser() -> argparse.ArgumentParser:
     stt_group = parser.add_argument_group(tr("group_stt"))
     stt_group.add_argument('--recogn_type', type=int, default=0, help=tr("help_recogn_type"))
     stt_group.add_argument('--detect_language', type=str, default='auto', help=tr("help_detect_lang"))
-    stt_group.add_argument('--model_name', type=str, default='tiny', help=tr("help_model_name", 'tiny, base, small, medium, large-v3'))
+    stt_group.add_argument('--model_name', type=str, default='large-v3', help=tr("help_model_name", 'tiny, base, small, medium, large-v3'))
     stt_group.add_argument('--cuda', action='store_true', help=tr("help_cuda"))
     stt_group.add_argument('--remove_noise', action='store_true', help=tr("help_remove_noise"))
     stt_group.add_argument('--enable_diariz', action='store_true', help=tr("help_enable_diariz"))
@@ -370,7 +389,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # --- Translation ---
     trans_group = parser.add_argument_group(tr("group_trans"))
-    trans_group.add_argument('--translate_type', type=int, default=0, help=tr("help_translate_type"))
+    trans_group.add_argument('--translate_type', type=int, default=48, help=tr("help_translate_type"))
     trans_group.add_argument('--source_language_code', type=str, default=None, help=tr("help_source_lang"))
     trans_group.add_argument('--target_language_code', type=str, default=None, help=tr("help_target_lang"))
     trans_group.add_argument('--translate_model_name', type=str, default=None, help="model name for translate subtitle")
@@ -381,6 +400,8 @@ def build_parser() -> argparse.ArgumentParser:
     vtv_group.add_argument('--is_separate', action='store_true', help=tr("help_is_separate"))
     vtv_group.add_argument('--recogn2pass', action='store_true', help=tr("help_recogn2pass"))
     vtv_group.add_argument('--subtitle_type', type=int, default=1, help=tr("help_subtitle_type"))
+    vtv_group.add_argument('--app_mode', type=str, default='biaozhun', choices=['biaozhun', 'tiqu'], help=tr("help_app_mode"))
+    vtv_group.add_argument('--output_srt', type=int, default=0, choices=[0, 1, 2], help=tr("help_output_srt"))
     vtv_group.add_argument('--clear_cache', action='store_true', default=True, help=tr("help_clear_cache"))
     vtv_group.add_argument('--no-clear-cache', dest='clear_cache', action='store_false', help=tr("help_no_clear_cache"))
 
@@ -412,6 +433,17 @@ def validate_task_params(args: argparse.Namespace, parser: argparse.ArgumentPars
             missing.append(tr("miss_target_lang"))
         if missing:
             parser.error(tr("err_vtv_missing", ', '.join(missing)))
+
+    if args.task in ('sts', 'vtv') and args.target_language_code != args.source_language_code:
+        from videotrans.configure.config import params
+        from videotrans.translator._constants import ID_NAME_DICT, CURSOR_INDEX
+        provider = ID_NAME_DICT.get(args.translate_type)
+        if args.translate_type == CURSOR_INDEX:
+            from videotrans.translator._cursor import get_cursor_api_key
+            if not get_cursor_api_key():
+                parser.error(tr("err_cursor_key_missing"))
+        elif provider and provider.key_name and not params.get(provider.key_name):
+            parser.error(tr("err_trans_key_missing", provider.name, provider.key_name))
 
 
 # ---------------------------------------------------------------------------
@@ -499,6 +531,8 @@ def build_vtv_params(args: argparse.Namespace) -> dict:
         "recogn2pass": args.recogn2pass,
         "subtitle_type": args.subtitle_type,
         "clear_cache": args.clear_cache,
+        "app_mode": args.app_mode,
+        "output_srt": args.output_srt,
     }
 
 
@@ -535,7 +569,7 @@ def main() -> int:
     from videotrans.configure.config import defaulelang, app_cfg
 
     # Set language for CLI output
-    set_lang(defaulelang if defaulelang in ('zh', 'en') else 'en')
+    set_lang('zh' if defaulelang.startswith('zh') else 'en')
 
     # Build parser and parse args
     parser = build_parser()

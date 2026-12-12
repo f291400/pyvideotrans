@@ -45,7 +45,7 @@ class FasterAll(BaseRecogn):
     def _download(self):
         if self.recogn_type == 0 and not Path(f'{self.local_dir}/model.bin').exists():
             repo_id = FASTER_MODELS_DICT[self.model_name] if self.model_name in FASTER_MODELS_DICT else self.model_name
-            check_and_down_hf(self.model_name,repo_id,self.local_dir,callback=self._process_callback)
+            check_and_down_hf(self.model_name,repo_id,self.local_dir,callback=self._process_callback,skip_local_check=True)
         elif self.recogn_type==1 and not Path(f'{ROOT_DIR}/models/{self.model_name}.pt').exists():
             import whisper            
             down_file_from_hf(f'{ROOT_DIR}/models',[whisper._MODELS[self.model_name]],callback=self._process_callback)

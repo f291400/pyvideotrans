@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 import os
 import shutil
+import subprocess
+import sys
 
 from videotrans.configure.config import ROOT_DIR, app_cfg, settings
 from videotrans.task.taskcfg import InputFile
@@ -13,6 +15,20 @@ def send_notification(title, message):
         print(f'\n*****[{title}]: {message}*****\n')
         return
     if app_cfg.exit_soft or settings.get('dont_notify', False):
+        return
+    # plyer 在 macOS 上依赖未安装的 pyobjus
+    if sys.platform == 'darwin':
+        try:
+            subprocess.Popen(
+                ['osascript',
+                 '-e', 'on run argv',
+                 '-e', 'display notification (item 2 of argv) with title (item 1 of argv)',
+                 '-e', 'end run',
+                 title[:60], message[:120]],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
+        except Exception:
+            pass
         return
     from plyer import notification
     try:

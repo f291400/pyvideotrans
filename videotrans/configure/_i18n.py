@@ -49,11 +49,11 @@ def _init_language(settings):
         if not _lang or not SUPPORT_LANG.get(_lang) or not Path(SUPPORT_LANG.get(_lang)).exists():
             _lang = QLocale.system().name()
     except Exception:
-        _lang = "en_US"
+        _lang = "zh_CN"
     os_language=_lang
 
     if _lang not in SUPPORT_LANG:
-        _lang = "en_US"
+        _lang = "zh_CN"
     if not settings.lang:
         settings.lang = _lang
         settings.save()

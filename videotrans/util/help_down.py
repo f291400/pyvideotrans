@@ -45,7 +45,9 @@ def file_exists(dirname, glob_patter='*.bin') -> bool:
 _original_http_get = None
 
 
-def check_and_down_hf(model_id, repo_id, local_dir, callback=None, allow_list=None, token=None) -> bool:
+# skip_local_check: 调用方已确认关键文件缺失时传 True。
+# huggingface_hub 在 local_files_only + local_dir 非空时直接返回成功，下载中断残留的小文件会导致永远不再下载
+def check_and_down_hf(model_id, repo_id, local_dir, callback=None, allow_list=None, token=None, skip_local_check=False) -> bool:
     Path(local_dir).mkdir(exist_ok=True, parents=True)
     global _original_http_get
     from .help_misc import is_connect_hf
@@ -115,14 +117,17 @@ def check_and_down_hf(model_id, repo_id, local_dir, callback=None, allow_list=No
     hf_fd.http_get = _patched_http_get
 
     try:
-
-        try:
-            huggingface_hub.snapshot_download(
-                repo_id=repo_id,
-                local_dir=local_dir,
-                local_files_only=True
-            )
-        except LocalEntryNotFoundError:
+        need_download = skip_local_check
+        if not need_download:
+            try:
+                huggingface_hub.snapshot_download(
+                    repo_id=repo_id,
+                    local_dir=local_dir,
+                    local_files_only=True
+                )
+            except LocalEntryNotFoundError:
+                need_download = True
+        if need_download:
             is_connect_hf()
             # 线程锁，避免同时多个下载或其他线程也在下载
             if callback:

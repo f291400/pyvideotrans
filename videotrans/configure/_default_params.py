@@ -426,7 +426,7 @@ _default["atmorouter"] = {
     "atmorouter_max_token": 8192,
 }
 
-from videotrans.configure.constants import MORSE_MODELS, OPENDESIGNGO_MODELS, IMPACTRELAY_MODELS
+from videotrans.configure.constants import MORSE_MODELS, OPENDESIGNGO_MODELS, IMPACTRELAY_MODELS, CURSOR_MODELS
 
 _default["morse"] = {
     # trymorse.ai
@@ -452,6 +452,12 @@ _default["impactrelay"] = {
 _default["lokutor"] = {
     # lokutor.com tts
     "lokutor_key": "",
+}
+
+_default["cursor"] = {
+    # cursor.com，密钥为空时读取环境变量 CURSOR_API_KEY
+    "cursor_key": "",
+    "cursor_model": CURSOR_MODELS.split(',')[0],
 }
 
 
